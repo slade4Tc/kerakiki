@@ -1,9 +1,12 @@
+SET NAMES utf8mb4;
+SET CHARACTER SET utf8mb4;
+
 CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   username VARCHAR(80) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE categories (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -13,7 +16,7 @@ CREATE TABLE categories (
   image VARCHAR(255),
   sort_order INT DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE candles (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -32,7 +35,7 @@ CREATE TABLE candles (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_candles_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE candle_images (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -40,7 +43,7 @@ CREATE TABLE candle_images (
   image_path VARCHAR(255) NOT NULL,
   sort_order INT DEFAULT 0,
   CONSTRAINT fk_candle_images_candle FOREIGN KEY (candle_id) REFERENCES candles(id) ON DELETE CASCADE
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE posts (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -53,7 +56,7 @@ CREATE TABLE posts (
   published_at DATETIME NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE settings (
   id INT PRIMARY KEY,
@@ -63,7 +66,7 @@ CREATE TABLE settings (
   instagram_url VARCHAR(255),
   whatsapp_url VARCHAR(255),
   facebook_url VARCHAR(255)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE contact_messages (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -72,7 +75,7 @@ CREATE TABLE contact_messages (
   message TEXT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   is_read TINYINT(1) DEFAULT 0
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO users (username, password_hash)
 VALUES ('admin', '$2y$12$VPTDUmGLka6T2HRiHBvlnucW4G71fRe435RLFnbvSqNA2hsP0wLsq');

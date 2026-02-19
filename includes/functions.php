@@ -8,13 +8,48 @@ function e(?string $value): string
 function slugify(string $text): string
 {
     $text = mb_strtolower(trim($text), 'UTF-8');
+
+    $greekMap = [
+        'α'=>'a','ά'=>'a','β'=>'v','γ'=>'g','δ'=>'d','ε'=>'e','έ'=>'e','ζ'=>'z','η'=>'i','ή'=>'i','θ'=>'th','ι'=>'i','ί'=>'i','ϊ'=>'i','ΐ'=>'i',
+        'κ'=>'k','λ'=>'l','μ'=>'m','ν'=>'n','ξ'=>'x','ο'=>'o','ό'=>'o','π'=>'p','ρ'=>'r','σ'=>'s','ς'=>'s','τ'=>'t','υ'=>'y','ύ'=>'y','ϋ'=>'y','ΰ'=>'y',
+        'φ'=>'f','χ'=>'ch','ψ'=>'ps','ω'=>'o','ώ'=>'o',
+    ];
+    $text = strtr($text, $greekMap);
+
     $text = preg_replace('~[^\pL\d]+~u', '-', $text);
-    $text = iconv('utf-8', 'us-ascii//TRANSLIT', $text);
-    $text = preg_replace('~[^-\w]+~', '', $text);
+    $text = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text) ?: $text;
+    $text = preg_replace('~[^-a-z0-9_]+~i', '', $text);
     $text = trim($text, '-');
-    return $text ?: 'item';
+
+    return $text !== '' ? $text : 'item-' . substr(bin2hex(random_bytes(4)), 0, 8);
 }
 
+function generate_unique_slug(string $table, string $baseSlug, ?int $ignoreId = null): string
+{
+    $slug = $baseSlug;
+    $i = 1;
+
+    while (true) {
+        $sql = "SELECT COUNT(*) FROM {$table} WHERE slug = :slug";
+        $params = ['slug' => $slug];
+
+        if ($ignoreId !== null) {
+            $sql .= ' AND id != :id';
+            $params['id'] = $ignoreId;
+        }
+
+        $stmt = db()->prepare($sql);
+        $stmt->execute($params);
+        $exists = (int) $stmt->fetchColumn() > 0;
+
+        if (!$exists) {
+            return $slug;
+        }
+
+        $slug = $baseSlug . '-' . $i;
+        $i++;
+    }
+}
 
 function media_url(?string $path, string $fallback = ''): string
 {
